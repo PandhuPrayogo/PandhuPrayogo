@@ -1,0 +1,35 @@
+name: Update GitHub Wrapped Bento SVG
+
+on:
+  schedule:
+    - cron: "0 17 * * *" # Runs daily at 00:00 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-wrapped:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate live Bento-Wrapped SVG
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: PandhuPrayogo
+        run: python scripts/generate_wrapped.py
+
+      - name: Commit updated SVG if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/wrapped_bento.svg
+          git diff --staged --quiet || git commit -m "chore: update GitHub Wrapped stats"
+          git push
